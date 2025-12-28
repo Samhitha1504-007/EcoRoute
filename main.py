@@ -21,13 +21,33 @@ TODO:
 # TODO: Generate reports
 # TODO: Save optimized routes
 
+from utils.osm_loader import road_graph
+from utils.graph_builder import load_graphml, base_travel_time
+import matplotlib.pyplot as plt
+import osmnx as ox
+import os
+
+GRAPH_PATH = "data/raw/osm/bangalore.graphml"
+
 def main():
     """
     Main execution function.
     """
     # TODO: Implement main pipeline
-    pass
+    if not os.path.exists(GRAPH_PATH):
+        G= road_graph("Bangalore, India", GRAPH_PATH)
+    else:
+        print("GraphML file already exists. Loading from file.")
 
+    G = load_graphml(GRAPH_PATH) #load graph
+    G = base_travel_time(G, speed_kmph=30) #add base travel time
+
+    print("Nodes:", len(G.nodes))
+    print("Edges:", len(G.edges))
+
+    print("Visualizing the graph...")
+    fig, ax = ox.plot_graph(G, show=False) #to visualise
+    plt.show()
 
 if __name__ == "__main__":
     main()
