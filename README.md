@@ -46,16 +46,37 @@ GreenRoute/
 ```bash
 # Clone repository
 git clone <repository-url>
-cd GreenRoute
+cd EcoRoute
 
 # Install dependencies
 pip install -r requirements.txt
 ```
 
+## OpenStreetMap Data Setup
+
+This project uses OpenStreetMap road network data for route optimization.
+
+**Note:** Due to file size constraints, the road graph file (`*.graphml`) is not stored in the repository and is excluded via `.gitignore`.
+
+### Generate Road Graph Locally
+
+To download and generate the road graph for your location:
+
+```bash
+python main.py
+```
+
+The script will automatically:
+- Download road network data from OpenStreetMap (first run only)
+- Save the graph to `data/raw/osm/bangalore.graphml`
+- Load and visualize the road network
+
+On subsequent runs, the cached graph will be loaded from the local file.
+
 ## Usage
 
 ```bash
-# Run the optimization pipeline
+# Run the optimization pipeline (downloads OSM data on first run)
 python main.py
 ```
 
@@ -67,6 +88,19 @@ The multi-objective cost function is:
 
 Weights (α, β, γ, δ) are configurable in `config/config.yaml`
 
+## Project Files
+
+### Excluded from Repository (.gitignore)
+The following files are excluded from version control:
+- **Road network data**: `*.graphml` files (large graph files)
+- **Data files**: `*.csv`, raw and processed data
+- **Cache files**: OSM API cache in `cache/` directory
+- **Model files**: Trained models (`*.pkl`, `*.h5`, `*.pt`)
+- **Python artifacts**: `__pycache__/`, `*.pyc`
+- **Notebooks**: `.ipynb_checkpoints`
+
+These files will be generated locally when you run the project.
+
 ## TODO
 - [ ] Implement all modules
 - [ ] Train prediction models
@@ -77,4 +111,6 @@ Weights (α, β, γ, δ) are configurable in `config/config.yaml`
 
 ## License
 See LICENSE file for details.
-Carbon-Aware, Delay-Sensitive Route Optimization for Small-Scale Delivery Fleets Using AI-Driven Decision Models
+
+---
+*Carbon-Aware, Delay-Sensitive Route Optimization for Small-Scale Delivery Fleets Using AI-Driven Decision Models*
