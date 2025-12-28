@@ -1,4 +1,9 @@
-# GreenRoute Python Dependencies
+#Map and graph
+osmnx
+networkx
+geopandas
+shapely
+matplotlib
 
 # Core dependencies
 pandas>=2.0.0

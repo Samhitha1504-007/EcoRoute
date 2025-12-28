@@ -1,4 +1,4 @@
-
+# EcoRoute 
 
 **Eco-friendly Delivery Route Optimization System**
 
@@ -7,7 +7,7 @@ GreenRoute optimizes delivery routes by minimizing distance, fuel consumption, C
 
 ## Architecture
 
-### 📁 Project Structure
+### Project Structure
 ```
 GreenRoute/
 ├── config/              # Configuration files and constants
@@ -22,20 +22,20 @@ GreenRoute/
 └── requirements.txt     # Python dependencies
 ```
 
-### 🔮 Prediction Layer
+### Prediction Layer
 - **delay_rules.py**: Rule-based delay estimation
 - **fuel_rules.py**: Rule-based fuel consumption
 - **delay_model.py**: ML delay prediction (LR/RF)
 - **fuel_model.py**: ML fuel prediction (optional)
 - **feature_engineering.py**: Feature creation and encoding
 
-### 🧠 Optimization Layer (CORE)
+### Optimization Layer (CORE)
 - **cost_function.py**: Multi-objective cost (distance + fuel + CO₂ + delay)
 - **greedy_optimizer.py**: Baseline nearest neighbor heuristic
 - **genetic_algorithm.py**: Advanced GA optimizer
 - **vrp_utils.py**: Distance matrices and VRP utilities
 
-### 📊 Analytics Layer
+### Analytics Layer
 - **baseline_comparison.py**: Compare greedy vs optimized routes
 - **emissions_analysis.py**: CO₂ calculations and savings
 - **performance_metrics.py**: MAE, RMSE, improvement percentages
