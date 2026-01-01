@@ -20,7 +20,7 @@ TODO:
 # TODO: Compare results
 # TODO: Generate reports
 # TODO: Save optimized routes
-
+from optimization.dijkstra_baseline import DijkstraBaseline
 from utils.osm_loader import road_graph
 from utils.graph_builder import load_graphml, base_travel_time
 import matplotlib.pyplot as plt
