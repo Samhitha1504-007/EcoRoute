@@ -15,7 +15,7 @@ class DelayFeatureEngineer:
     """
 
     def __init__(self):
-        self.encoder = OneHotEncoder(sparse=False, handle_unknown="ignore")
+        self.encoder = OneHotEncoder(sparse_output=False, handle_unknown="ignore")
         self.scaler = StandardScaler()
         self.fitted = False
 
@@ -47,8 +47,8 @@ class DelayFeatureEngineer:
         X_numeric = np.hstack([
             length,
             base_time,
-            sin_hour.reshape(-1, 1),
-            cos_hour.reshape(-1, 1)
+            np.array(sin_hour).reshape(-1, 1),
+            np.array(cos_hour).reshape(-1, 1)
         ])
 
         X_numeric_scaled = self.scaler.fit_transform(X_numeric)
@@ -76,8 +76,8 @@ class DelayFeatureEngineer:
         X_numeric = np.hstack([
             length,
             base_time,
-            sin_hour.reshape(-1, 1),
-            cos_hour.reshape(-1, 1)
+            np.array(sin_hour).reshape(-1, 1),
+            np.array(cos_hour).reshape(-1, 1)
         ])
 
         X_numeric_scaled = self.scaler.transform(X_numeric)
