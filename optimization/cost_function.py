@@ -15,31 +15,62 @@ TODO:
 # TODO: Implement individual cost components
 # TODO: Add weight configuration support
 
-class CostFunction:
-    def __init__(self, weights, bounds):
-        self.weights = weights
-        self.bounds = bounds
+"""
+Multi-objective cost function with normalization.
 
-    def normalize(self, value, min_v, max_v):
+Cost = α·distance + β·fuel + γ·CO₂ + δ·delay
+All components are min-max normalized.
+"""
+
+import yaml
+
+
+class CostFunction:
+    def __init__(self, config_path: str = "config/config.yaml"):
+        with open(config_path, "r") as f:
+            cfg = yaml.safe_load(f)
+
+        self.weights = cfg["cost_function"]["weights"]
+        self.bounds = cfg["cost_function"]["bounds"]
+
+    @staticmethod
+    def _normalize(value: float, min_v: float, max_v: float) -> float:
+        """
+        Min-max normalization to [0, 1].
+        """
         if max_v == min_v:
             return 0.0
         return (value - min_v) / (max_v - min_v)
 
-    def compute_cost(self, metrics):
-        d = self.normalize(metrics["distance"],
-                            *self.bounds["distance"])
-        f = self.normalize(metrics["fuel"],
-                            *self.bounds["fuel"])
-        c = self.normalize(metrics["co2"],
-                            *self.bounds["co2"])
-        t = self.normalize(metrics["delay"],
-                            *self.bounds["delay"])
+    def compute_cost(self, metrics: dict) -> float:
+        """
+        Compute total normalized cost for a route.
+
+        metrics must contain:
+        - distance (km)
+        - fuel (liters)
+        - co2 (kg)
+        - delay (minutes)
+        """
+
+        d_norm = self._normalize(
+            metrics["distance"], *self.bounds["distance"]
+        )
+        f_norm = self._normalize(
+            metrics["fuel"], *self.bounds["fuel"]
+        )
+        c_norm = self._normalize(
+            metrics["co2"], *self.bounds["co2"]
+        )
+        t_norm = self._normalize(
+            metrics["delay"], *self.bounds["delay"]
+        )
 
         cost = (
-            self.weights["distance"] * d +
-            self.weights["fuel"] * f +
-            self.weights["co2"] * c +
-            self.weights["delay"] * t
+            self.weights["distance"] * d_norm +
+            self.weights["fuel"] * f_norm +
+            self.weights["co2"] * c_norm +
+            self.weights["delay"] * t_norm
         )
 
         return cost
