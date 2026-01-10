@@ -1,11 +1,4 @@
-# GreenRoute Configuration File
-
-# Optimization Weights
-weights:
-  alpha: 0.4      # Distance weight
-  beta: 0.3       # Fuel consumption weight
-  gamma: 0.2      # CO2 emissions weight
-  delta: 0.1      # Delay penalty weight
+# EcoRoute Configuration File
 
 # Vehicle Parameters
 vehicle:
@@ -28,3 +21,16 @@ optimization:
   mutation_rate: 0.1        # GA mutation rate
   crossover_rate: 0.8       # GA crossover rate
   random_seed: 42           # For reproducibility
+
+cost_function:
+  weights:
+    distance: 0.25
+    fuel: 0.25
+    co2: 0.30
+    delay: 0.20
+
+  bounds:
+    distance: [5, 30]      # km
+    fuel: [0.3, 4.0]       # liters
+    co2: [0.8, 10.0]       # kg
+    delay: [0, 45]         # minutes
