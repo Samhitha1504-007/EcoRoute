@@ -9,8 +9,11 @@ Uses:
 """
 
 import random
+import os
 from typing import List
 from optimization.cost_function import CostFunction
+from prediction.delay_model import DelayMLModel
+from prediction.delay_rules import DelayRulesEstimator
 
 
 class GeneticAlgorithm:
@@ -23,6 +26,8 @@ class GeneticAlgorithm:
         locations: List[str],
         distance_matrix: dict,
         cost_function: CostFunction,
+        delay_model=None,
+        hour_of_day: int = 9,
         population_size: int = 50,
         generations: int = 100,
         crossover_rate: float = 0.8,
@@ -34,11 +39,14 @@ class GeneticAlgorithm:
             locations: List of delivery locations (excluding depot)
             distance_matrix: dict[(i, j)] -> distance in km
             cost_function: CostFunction instance
+            delay_model: DelayMLModel or DelayRulesEstimator instance
+            hour_of_day: Hour of day for delay prediction (0-23)
         """
 
         self.locations = locations
         self.distance_matrix = distance_matrix
         self.cost_function = cost_function
+        self.hour_of_day = hour_of_day
 
         self.population_size = population_size
         self.generations = generations
@@ -47,6 +55,21 @@ class GeneticAlgorithm:
         self.elite_size = elite_size
 
         self.population = []
+        
+        # Initialize delay model
+        if delay_model is not None:
+            self.delay_model = delay_model
+        else:
+            # Try to load trained model, fallback to rules-based
+            model_path = os.path.join("data", "models")
+            if os.path.exists(os.path.join(model_path, "delay_random_forest.pkl")):
+                try:
+                    self.delay_model = DelayMLModel(model_type="random_forest")
+                    self.delay_model.load(model_path, "delay_random_forest")
+                except Exception:
+                    self.delay_model = DelayRulesEstimator(is_weekend=False)
+            else:
+                self.delay_model = DelayRulesEstimator(is_weekend=False)
 
     # --------------------------------------------------
     # POPULATION INITIALIZATION
@@ -76,18 +99,43 @@ class GeneticAlgorithm:
         """
 
         total_distance = 0.0
+        total_delay_minutes = 0.0
 
-        # Compute total distance
+        # Compute total distance and delay
         for i in range(len(route) - 1):
-            total_distance += self.distance_matrix[
+            segment_distance = self.distance_matrix[
                 (route[i], route[i + 1])
             ]
+            total_distance += segment_distance
+            
+            # Predict delay for this segment
+            # Estimate average road type and segment length
+            segment_length_m = segment_distance * 1000
+            road_type = 'primary'  # Default assumption for GA
+            
+            if isinstance(self.delay_model, DelayMLModel):
+                # Use ML model
+                delay_sec = self.delay_model.predict_single(
+                    road_type=road_type,
+                    length_m=segment_length_m,
+                    hour_of_day=self.hour_of_day
+                )
+            else:
+                # Use rules-based estimator
+                delay_data = self.delay_model.estimate_delay(
+                    road_type=road_type,
+                    length_m=segment_length_m,
+                    hour_of_day=self.hour_of_day
+                )
+                delay_sec = delay_data['delay_sec']
+            
+            total_delay_minutes += delay_sec / 60.0
 
         metrics = {
             "distance": total_distance,
-            "fuel": total_distance * 0.08,   # approx fuel (placeholder)
-            "co2": total_distance * 0.18,     # approx CO₂
-            "delay": total_distance * 1.5     # approx delay (minutes)
+            "fuel": total_distance * 0.08,   # approx fuel (can be improved)
+            "co2": total_distance * 0.18,     # approx CO₂ (can be improved)
+            "delay": total_delay_minutes
         }
 
         return self.cost_function.compute_cost(metrics)
