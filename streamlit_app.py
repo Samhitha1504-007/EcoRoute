@@ -474,7 +474,7 @@ def main():
     # RESULTS DISPLAY
     # ========================================================================
     
-    if "optimization_results" in st.session_state:
+    if "optimization_results" in st.session_state and st.session_state.optimization_results is not None:
         results = st.session_state.optimization_results
         
         st.divider()
