@@ -1,5 +1,5 @@
 """
-GreenRoute - Streamlit UI for Eco-friendly Delivery Route Optimization
+EcoRoute - Streamlit UI for Eco-friendly Delivery Route Optimization
 Visualization and comparison dashboard for routing strategies.
 
 This UI displays results from the backend routing optimization system,
@@ -29,7 +29,7 @@ from utils.graph_builder import load_graphml, base_travel_time
 # ============================================================================
 
 st.set_page_config(
-    page_title="GreenRoute - Routing Optimization",
+    page_title="EcoRoute - Routing Optimization",
     page_icon="🌍",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -267,7 +267,7 @@ def create_cost_comparison_chart(results: Dict[str, Any]) -> go.Figure:
             x=strategies,
             y=cost_values,
             marker_color=colors,
-            text=[f"${v:.4f}" for v in cost_values],
+            text=[f"₹{v:.4f}" for v in cost_values],
             textposition="auto",
         )
     ])
@@ -318,7 +318,7 @@ def main():
     # Header
     col1, col2 = st.columns([3, 1])
     with col1:
-        st.markdown('<div class="header-title">🌍 GreenRoute</div>', unsafe_allow_html=True)
+        st.markdown('<div class="header-title">🌍 EcoRoute</div>', unsafe_allow_html=True)
         st.markdown("**Eco-friendly Delivery Route Optimization Dashboard**")
     with col2:
         st.image("https://img.icons8.com/color/96/000000/leaf--v1.png", width=96)
@@ -509,7 +509,7 @@ def main():
         with col2:
             st.metric(
                 "💰 Cost Savings",
-                f"${cost_savings['savings']:.4f}",
+                f"₹{cost_savings['savings']:.4f}",
                 f"{cost_savings['savings_percent']:.1f}%",
                 delta_color="normal"
             )
@@ -625,7 +625,7 @@ def main():
         - **Fuel Consumption**: {results['optimized']['fuel_liters']:.2f} liters
         - **CO₂ Emissions**: {results['optimized']['co2_kg']:.2f} kg
         - **Estimated Delay**: {results['optimized']['delay_minutes']:.1f} minutes
-        - **Total Cost**: ${results['optimized']['total_cost']:.4f}
+        - **Total Cost**: ₹{results['optimized']['total_cost']:.4f}
         
         #### Improvements vs Baseline
         - **Distance Reduction**: {distance_savings:.1f}%
